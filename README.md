@@ -14,16 +14,16 @@ Deployed on Vercel. **The site serves on `www.jorisvrr.com`**; the apex 308s to
 it, which is why `SITE.origin` in `content/site.ts` names the www host. Every
 canonical URL, the sitemap and robots read from that one value.
 
-## It is one page
+## Routes
 
-`/` is the whole site: a single document read from a light state into a dark
-one. The only other route is `/work/[slug]`, and only for a project that has a
-real case study.
+`/` is one document read from a light state into a dark one. Around it:
+`/contact`, and `/work/[slug]` for every project the registry gives a page.
 
     Hero -> About -> Work ----------- .descent ------------
                               fall -> Focus -> Contact -> Footer
 
-Everything is server-rendered. `.descent` is the wrapper that carries the page
+Every page is rendered per request, because the server has to know the
+language before the first paint. `.descent` is the wrapper that carries the page
 from paper to near-black, driven by `.fall` — an empty stretch, on purpose, so
 the low-contrast middle of that change lands where there is nothing to read.
 
@@ -45,25 +45,42 @@ are single effects owned by the one element that needs them.
 
 Changing what the site says is an edit to `content/`, never to a component.
 
-- `content/portfolio.ts` — everything on the home page: `IDENTITY`,
-  `HERO_LINES`, `ABOUT`, `FEATURED` (exactly two projects), `FOCUS`,
-  `CONTACT`, `LINKS`, `FOOTER`, `NAV`.
-- `content/projects.ts` — the case studies behind `/work/[slug]`.
+- `content/registry.ts` — the projects: status, order on the home page, routes,
+  covers. "More work", the counter and the sitemap all follow from it.
+- `content/collection.ts` — the websites in Web Collection, both languages.
+- `content/projects.ts` — the facts of each case study that have no language.
 - `content/site.ts` — name, contact, socials, and `origin`.
-- `content/work.ts` — maps a source image to the WebP variants that ship.
+- `content/media.json` — written by `scripts/encode-media.py`; do not edit.
+- `locales/en`, `locales/nl` — everything the site says. `Dictionary` is the
+  type of the English one, so a missing Dutch key does not compile.
+
+The hero and the footer are English in both languages, on purpose.
 
 **Nothing on this site is invented.** A project with no shipped product says
 so; a fact that could not be verified is absent rather than guessed. Keep it
 that way.
 
-## Adding a project image
+## Two languages
 
-Drop the source (JPG/PNG, at least 1680px wide) in `media/work/`, then:
+The choice is a cookie (`lang`), read by the server; English without one.
+`useT()` gives a client component its words. Switching replaces text and
+nothing else, so keys and `data-reveal` elements must never depend on the
+language. `?lang=nl` exists for shared links and search engines (`proxy.ts`).
 
-    python3 scripts/encode-media.py
+## Adding a website to the collection
 
-It writes `-1680.webp` and `-960.webp` into `public/work/`. Content points at
-the source name; `content/work.ts` maps it to the right file.
+Put the screenshots in `media/work/`, run `python3 scripts/encode-media.py`,
+and add one record to `COLLECTION` in `content/collection.ts`. Its place in the
+list is its number.
+
+## Adding an image
+
+Drop the source (JPG/PNG, 1680px wide or more for a desktop view) in
+`media/work/` and run the same script. Content uses the name without extension.
+
+**This repository is public.** Raw material goes in a folder inside
+`media/work/` (`media/work/*/` is ignored by Git and by a CLI deploy), and only
+a reviewed, flattened copy goes in `media/work/` itself.
 
 ## Things worth knowing before you change them
 

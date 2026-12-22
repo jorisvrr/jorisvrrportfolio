@@ -1,22 +1,26 @@
 import type { MetadataRoute } from "next";
-import { PROJECTS, hasCaseStudy } from "@/content/projects";
+import { PUBLISHED, routeOf } from "@/content/registry";
 import { SITE } from "@/content/site";
+import { LANGS, pathIn } from "@/lib/i18n/config";
 
 /**
- * Only pages that actually exist and actually have something on them: the
- * home page, and a case study for each project that has one. A project whose
- * route redirects is not a page, so it is not listed.
+ * The home page, the contact page, and every project that is published
+ * (content/registry.ts), each with its address in both languages. An
+ * archived page keeps working but is not offered here.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  const at = (path: string) => SITE.origin + path;
+  const page = (path: string, changeFrequency: "monthly" | "yearly", priority: number) => ({
+    url: at(path),
+    lastModified: now,
+    changeFrequency,
+    priority,
+    alternates: { languages: Object.fromEntries(LANGS.map((l) => [l, at(pathIn(path, l))])) },
+  });
   return [
-    { url: SITE.origin, lastModified: now, changeFrequency: "monthly", priority: 1 },
-    { url: `${SITE.origin}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.7 },
-    ...PROJECTS.filter((p) => hasCaseStudy(p)).map((p) => ({
-      url: `${SITE.origin}/work/${p.slug}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
+    page("/", "monthly", 1),
+    page("/contact", "yearly", 0.7),
+    ...PUBLISHED.map((e) => page(routeOf(e), "monthly", 0.8)),
   ];
 }

@@ -1,4 +1,6 @@
-import { ABOUT } from "@/content/portfolio";
+"use client";
+
+import { useT } from "@/lib/i18n/client";
 import { LetterSwap } from "./LetterSwap";
 
 /**
@@ -11,28 +13,31 @@ import { LetterSwap } from "./LetterSwap";
  * technologies run edge to edge along the floor of the composition.
  */
 export function About() {
+  const { about } = useT().home;
   return (
     <section className="screen about" id="about">
-      <p className="m about__label" data-reveal>{ABOUT.label}</p>
+      <p className="m about__label" data-reveal>(01)</p>
 
       <h2 className="d about__word" data-reveal data-track>
-        <LetterSwap text={ABOUT.heading} />
+        {about.heading.map((line, i) => (
+          <span key={i} className="about__line"><LetterSwap text={line} /></span>
+        ))}
       </h2>
 
       <div className="about__say">
         <p className="read read--lead about__lead" data-reveal style={{ ["--delay" as string]: "90ms" }}>
           <span className="prompt" aria-hidden="true">&gt;_</span>
-          {ABOUT.lead}
+          {about.lead}
         </p>
         <div className="about__body" data-track>
-          {ABOUT.body.map((p, i) => (
+          {about.body.map((p, i) => (
             <p key={i} className="read" data-reveal style={{ ["--delay" as string]: `${180 + i * 90}ms` }}>{p}</p>
           ))}
         </div>
       </div>
 
-      <ul className="stack" data-reveal aria-label="What I work with">
-        {ABOUT.stack.map((s) => <li key={s}>{s}</li>)}
+      <ul className="stack" data-reveal aria-label={about.stackLabel}>
+        {about.stack.map((s) => <li key={s}>{s}</li>)}
       </ul>
     </section>
   );

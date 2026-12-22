@@ -1,69 +1,58 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { PROJECTS, PROJECT_BY_SLUG, hasCaseStudy } from "@/content/projects";
-import { CaseRoute } from "@/components/case/CaseRoute";
+import { CaseStudy } from "@/components/case/CaseStudy";
+import { Collection } from "@/components/case/Collection";
+import { hasPage, projectIn } from "@/content/projects";
+import { entryOf } from "@/content/registry";
+import { LanguageSync } from "@/lib/i18n/client";
+import { getDictionary, getLang } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/metadata";
 
 /**
- * /work/[slug] — a real route per project, not a component swapped behind a
- * fixed URL. Opening a case study from inside the environment moves the URL
- * here without a reload; arriving at it directly renders the same case study
- * with a shortened arrival.
- *
- * A project whose case study does not exist yet does not get an empty page
- * pretending otherwise: it returns to the Work index, where its real state
- * (in preparation, or coming soon) is on screen.
+ * /work/[slug] — one route for every entry in content/registry.ts: a case
+ * study, or the collection of smaller websites. An address that is not in
+ * the registry does not exist. A draft has no page yet, and goes back to the
+ * home page rather than showing an empty one.
  */
-export const dynamicParams = false;
+type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return PROJECTS.map((p) => ({ slug: p.slug }));
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = PROJECT_BY_SLUG[slug];
-  if (!p || !hasCaseStudy(p)) return { title: "Work", robots: { index: false, follow: true } };
+  const { lang, t } = await getDictionary();
+  const entry = entryOf(slug);
+  if (!entry) return { title: t.common.notFound.metaTitle, robots: { index: false, follow: true } };
+  if (!hasPage(slug)) return { robots: { index: false, follow: true } };
 
-  // Only what the project actually says about itself.
-  const title = p.seo?.title ?? `${p.title}, case study`;
-  const description = p.seo?.description ?? p.context?.[0] ?? `${p.type}${p.role?.length ? ` · ${p.role.join(" / ")}` : ""}`;
-  // A preview is a real JPEG made for it (public/work/*-og.jpg), or the site's
-  // own. Never the project's source still: those are encoded to WebP and the
-  // .jpg path does not exist in public/, and never a generated stand-in.
-  const image = p.openGraph?.image ?? "/og-image.jpg";
-  const ogTitle = p.openGraph?.title ?? title;
-  const ogDescription = p.openGraph?.description ?? description;
-
+  const page = { lang, t, path: `/work/${slug}`, type: "article" as const };
+  if (entry.kind === "collection") {
+    return pageMetadata({
+      ...page,
+      ...t.work.collection.seo,
+      image: { url: "/work/web-collection-og.jpg", alt: t.home.work.items[slug].alt },
+    });
+  }
+  const p = projectIn(t, slug)!;
   return {
-    title,
-    description,
-    ...(p.seo?.keywords ? { keywords: p.seo.keywords } : {}),
-    alternates: { canonical: `/work/${p.slug}` },
+    ...pageMetadata({
+      ...page,
+      title: p.seo?.title ?? p.title,
+      description: p.seo?.description ?? p.context?.[0] ?? p.type,
+      image: p.ogImage ? { url: p.ogImage, alt: p.heroMedia?.alt ?? p.title } : undefined,
+    }),
     // Development case studies exist to test the sections, not to be indexed.
-    robots: p.devOnly ? { index: false, follow: false } : undefined,
-    openGraph: {
-      type: "article",
-      siteName: "Joris van Rijn",
-      locale: "en_US",
-      title: ogTitle,
-      description: ogDescription,
-      url: `/work/${p.slug}`,
-      images: [{ url: image, alt: `${p.title}: ${p.subtitle ?? p.type}` }],
-    },
-    // its own card, not the home page's inherited one
-    twitter: {
-      card: "summary_large_image",
-      title: ogTitle,
-      description: ogDescription,
-      images: [image],
-    },
+    ...(p.devOnly ? { robots: { index: false, follow: false } } : {}),
   };
 }
 
-export default async function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function WorkPage({ params }: Props) {
   const { slug } = await params;
-  const p = PROJECT_BY_SLUG[slug];
-  if (!p) notFound();
-  if (!hasCaseStudy(p)) redirect("/");
-  return <CaseRoute slug={slug} />;
+  const entry = entryOf(slug);
+  if (!entry) notFound();
+  if (!hasPage(slug)) redirect("/");
+  return (
+    <main className="case-route">
+      <LanguageSync rendered={await getLang()} />
+      {entry.kind === "collection" ? <Collection slug={slug} /> : <CaseStudy slug={slug} />}
+    </main>
+  );
 }

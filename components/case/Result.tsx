@@ -1,7 +1,8 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import type { Project } from "@/content/projects";
-import { stillSet } from "@/content/work";
+import { COLUMN, imageProps } from "@/content/work";
 
 /**
  * THE RESULT — what it does now, and what was measured.
@@ -10,13 +11,21 @@ import { stillSet } from "@/content/work";
  * carries its source, and a project with nothing measured shows no numbers
  * rather than rounded ones.
  */
-export function ProjectResult({ result }: { result: NonNullable<Project["result"]> }) {
+export function ProjectResult({ result, liveUrl }: { result: NonNullable<Project["result"]>; liveUrl?: string }) {
   return (
     <div className="result">
       {result.body?.length ? (
         <div className="case-prose">
           {result.body.map((line, i) => <p key={i}>{line}</p>)}
         </div>
+      ) : null}
+
+      {result.link && liveUrl ? (
+        <p className="case-hero__links">
+          <a href={liveUrl} target="_blank" rel="noreferrer noopener" data-cursor="view">
+            {result.link}<ArrowUpRight size={11} strokeWidth={1.6} aria-hidden="true" />
+          </a>
+        </p>
       ) : null}
 
       {result.metrics?.length ? (
@@ -34,21 +43,11 @@ export function ProjectResult({ result }: { result: NonNullable<Project["result"
       {result.media?.length ? (
         <div className="result__shots">
           {result.media.map((m) => {
-            const src = stillSet(m, "(max-width: 900px) 100vw, min(1100px, 100vw - 120px)");
+            const src = imageProps(m.src, COLUMN);
             if (!src) return null;
             return (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={m.src}
-                src={src.src}
-                srcSet={src.srcSet}
-                sizes={src.sizes}
-                alt={m.alt}
-                width={m.width}
-                height={m.height}
-                loading="lazy"
-                decoding="async"
-              />
+              <img key={m.src} {...src} alt={m.alt} loading="lazy" decoding="async" />
             );
           })}
         </div>

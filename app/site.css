@@ -178,7 +178,36 @@ html[data-nav="on-dark"] .nav { color: var(--night-ink); text-shadow: 0 0 7px rg
   display: grid;
 }
 .nav__mark span:last-child { padding-left: clamp(10px, 1.4vw, 22px); }
+.nav__end { display: flex; gap: clamp(14px, 1.8vw, 28px); }
 .nav__links { display: flex; gap: clamp(14px, 1.8vw, 28px); }
+/* the language, in the voice of the links beside it: the one in use keeps the
+   line the links only show when they are reached */
+.lang { display: flex; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em; line-height: 1.6; }
+.lang__item { display: inline-flex; }
+.lang__slash { opacity: 0.4; padding-right: 0.5em; margin-left: 0.3em; }
+.lang button {
+  position: relative;
+  padding-bottom: 3px;
+  letter-spacing: inherit;
+  opacity: 0.5;
+  transition: opacity 320ms var(--ease);
+}
+/* a comfortable target around a small word */
+.lang button::before { content: ""; position: absolute; inset: -14px -5px; }
+.lang button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.2em;            /* the tracking after the last letter */
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 420ms var(--ease);
+}
+.lang button:hover, .lang button:focus-visible, .lang button[aria-pressed="true"] { opacity: 1; }
+.lang button[aria-pressed="true"]::after { transform: none; }
 .nav__links a {
   font-family: var(--font-mono);
   font-size: 10px;
@@ -414,6 +443,7 @@ html[data-nav="on-dark"] .nav { color: var(--night-ink); text-shadow: 0 0 7px rg
   line-height: 0.82;
   transform: translateY(calc((0.5 - var(--p, 0.5)) * -80px));
 }
+.about__line { display: block; width: max-content; }
 /* The claim and the detail behind it, read as a note: one face, one column,
    a blank line between ideas. The claim is told apart by tone and a step in
    size, not by weight. */
@@ -599,8 +629,21 @@ html[data-nav="on-dark"] .nav { color: var(--night-ink); text-shadow: 0 0 7px rg
   /* it travels against the scroll, so it moves rather than scrolls */
   transform: translateY(calc((0.5 - var(--p, 0.5)) * -52px));
 }
-.work__figure { position: relative; margin: 0; overflow: hidden; background: var(--paper-deep); }
-.work__figure > img { width: 100%; height: auto; display: block; }
+.work__figure { position: relative; margin: 0; overflow: hidden; }
+
+/* ---- the preview (components/site/Cover) --------------------------------
+   Screenshots at their own proportions, on the page itself. Where two belong
+   together the second stands in front of the first, cut free from it by a
+   line of paper rather than by a shadow. */
+.cover { display: block; position: relative; }
+.cover img { display: block; width: 100%; height: auto; }
+.cover .cover__over { position: absolute; right: 0; bottom: 0; box-shadow: 0 0 0 clamp(4px, 0.6vw, 9px) var(--paper); }
+.cover[data-layout="pair"] { padding-bottom: 19%; }
+.cover[data-layout="pair"] .cover__base { width: 82%; }
+.cover[data-layout="pair"] .cover__over { width: 58%; }
+.cover[data-layout="device"] { padding-bottom: 7%; }
+.cover[data-layout="device"] .cover__base { width: 91%; }
+.cover[data-layout="device"] .cover__over { width: 21%; border-radius: clamp(8px, 1.1vw, 16px); }
 
 /* ---- the one line about it, across the side the image is not -----------
    It has the whole of the other half to lie across, so it is set at reading
@@ -611,12 +654,12 @@ html[data-nav="on-dark"] .nav { color: var(--night-ink); text-shadow: 0 0 7px rg
   min-width: 0;
   max-width: 46ch;
   margin-right: auto;
-  font-size: var(--read-lead);
-  line-height: 1.7;
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 300ms var(--ease), transform 440ms var(--ease);
 }
+.work__summary .read { font-size: var(--read-lead); line-height: 1.7; }
+.work__kind { margin-bottom: 14px; }
 .work__project[data-side="right"] .work__summary {
   text-align: right;
   margin: 0 0 0 auto;
@@ -674,13 +717,12 @@ html[data-nav="on-dark"] .nav { color: var(--night-ink); text-shadow: 0 0 7px rg
   pointer-events: none;
 }
 .work__project[data-on] .work__lens { opacity: 1; }
-.work__lens img {
+.work__lens-in {
   position: absolute;
   left: 50%;
   top: 50%;
   width: var(--fw, 100%);
-  height: auto;
-  max-width: none;
+  background: var(--paper);
   transform: translate3d(calc(var(--lx, 0px) * -1), calc(var(--ly, 0px) * -1), 0);
   filter: invert(1);
 }
@@ -724,28 +766,50 @@ html[data-nav="on-dark"] .nav { color: var(--night-ink); text-shadow: 0 0 7px rg
   overflow: clip;
 }
 
+/* A word is placed by its CENTRE, not its corner: --x and --y are points
+   inside one shared, invisible oval, so the cluster is composed as a shape
+   rather than as four left edges.
+
+   The centring is done on the left edge, not with translate(-50%): a word
+   swells as the pointer crosses it (Proximity), and a centred word would
+   grow both ways and slide under the pointer. --hw is the word's measured
+   half-width in em at rest, so `x - hw * size` is its true left edge and any
+   growth runs to the right, as it always did. The scroll drift is per word
+   and small, so it loosens the cluster without ever breaking it apart. */
 .focus__word {
+  --fs: calc(clamp(28px, min(4.6vw, 8.4svh), 80px) * var(--s, 1));
   position: absolute;
-  left: var(--x);
+  left: calc(var(--x) - var(--hw) * var(--fs));
   top: var(--y);
   width: max-content;
   max-width: 92vw;
   text-align: left;
   padding: 0;
-  transform: translateY(calc((0.5 - var(--p, 0.5)) * (var(--i) * -9px - 12px)));
+  transform:
+    translateY(-50%)
+    translateY(calc((0.5 - var(--p, 0.5)) * (var(--i) * -7px - 10px)));
 }
-/* the landscape: tight lanes inside the middle three quarters of the screen */
-/* the block sits in the middle of the screen: air on both sides, lanes and
-   sizes still irregular inside it */
-.focus__word:nth-of-type(1) { --x: 17%; --y: 30%; --s: 1.08; }
-.focus__word:nth-of-type(2) { --x: 60%; --y: 35%; --s: 0.96; }
-.focus__word:nth-of-type(3) { --x: 28%; --y: 50%; --s: 0.92; }
-.focus__word:nth-of-type(4) { --x: 62%; --y: 63%; --s: 1.04; }
+/* THE CLUSTER — an oval about 50% wide and 34% tall, centred on the screen.
+   Four points on and inside its edge, none sharing a row or a column: the
+   short words take its middle, the longest lies along the foot, and each
+   sits off its neighbour so the eye travels in a loose S, not a grid.
+   --hw is measured per word, so per language. */
+.focus__word[data-area="technology"]       { --x: 39%; --y: 35%; --s: 1.10; --hw: 2.546; }  /* upper left */
+.focus__word[data-area="design"]           { --x: 68%; --y: 40%; --s: 1.00; --hw: 1.381; }  /* right, a step down */
+.focus__word[data-area="creative"]         { --x: 42%; --y: 53%; --s: 1.02; --hw: 1.841; }  /* the middle */
+.focus__word[data-area="entrepreneurship"] { --x: 58%; --y: 66%; --s: 1.04; --hw: 3.817; }  /* along the foot */
+html:lang(nl) .focus__word[data-area="technology"]       { --hw: 2.649; }
+html:lang(nl) .focus__word[data-area="design"]           { --hw: 1.872; }
+html:lang(nl) .focus__word[data-area="creative"]         { --hw: 1.795; }
+html:lang(nl) .focus__word[data-area="entrepreneurship"] { --hw: 3.874; }
 
 .prox__l { display: inline-block; transition: font-variation-settings 260ms var(--ease); }
 .focus__w {
   display: block;
-  font-size: calc(clamp(24px, 3.9vw, 66px) * var(--s, 1));
+  /* a step larger than before, and tied to the SMALLER of the two screen
+     axes: the cluster's spacing is a share of the height, so the type must
+     not outgrow it on a short, wide screen */
+  font-size: var(--fs);
   line-height: 0.9;
   white-space: nowrap;
   color: var(--ink);
@@ -771,18 +835,38 @@ html[data-nav="on-dark"] .nav { color: var(--night-ink); text-shadow: 0 0 7px rg
   pointer-events: none;
   transition: opacity 420ms var(--ease), transform 520ms var(--ease);
 }
+/* In a cluster this tight, "always below" lands each meaning on the word
+   underneath it. Each opens into the air its own position has: the upper
+   two upward, the middle one out to its left, the lowest one down. (Before
+   the open rule below, which then settles all of them.) */
+@media (min-width: 901px) {
+  .focus__word:nth-of-type(1) .focus__said,
+  .focus__word:nth-of-type(2) .focus__said { top: auto; bottom: calc(100% + 14px); transform: translateY(6px); }
+  .focus__word:nth-of-type(3) .focus__said {
+    left: auto;
+    right: calc(100% + 22px);
+    top: 0;
+    width: 24vw;
+    text-align: right;
+    transform: translateX(6px);
+  }
+  .focus__word:nth-of-type(3) .focus__keys { justify-content: flex-end; }
+}
 .focus__word[data-open] .focus__said { opacity: 1; transform: none; }
 .focus__line { font-size: clamp(13px, 0.45vw + 7px, 15px); line-height: 1.7; }
 .focus__keys { display: flex; flex-wrap: wrap; gap: 5px 16px; }
-/* what I am only exploring is said as such, never mixed in with what I use */
+/* what I use, what I am learning and what I only explore are never mixed */
 .focus__tag { color: var(--ink-soft); }
 .focus__tag::after { content: " \2192"; }
 
-/* the one interaction hint on the page */
+/* the one interaction hint on the page — it lives inside the first word, so
+   it sits on that word wherever the composition puts it */
 .focus__hint {
   position: absolute;
-  left: 17%;
-  top: calc(30% - 26px);
+  left: 0;
+  bottom: calc(100% + 14px);
+  white-space: nowrap;
+  pointer-events: none;   /* never part of the word's hit area */
   color: var(--ink-faint);
   opacity: 0;
   animation: hint 5s var(--ease) 1.4s 3 both;
@@ -790,7 +874,8 @@ html[data-nav="on-dark"] .nav { color: var(--night-ink); text-shadow: 0 0 7px rg
 @keyframes hint { 0%, 100% { opacity: 0; } 25%, 70% { opacity: 1; } }
 .focus__field[data-live] .focus__hint { opacity: 0 !important; animation: none; }
 
-/* the mark that trails the pointer */
+/* the mark that trails the pointer — held to the live word (Focus.tsx), so
+   it reads as that word's, not as a second cursor loose on the screen */
 .focus__mark {
   position: absolute;
   left: 0;
@@ -1033,7 +1118,7 @@ html[data-hero-cursor] .cross { opacity: 0; }
     min-height: 0;
     overflow: visible;
     display: grid;
-    gap: clamp(12px, 2.2vh, 22px);
+    gap: clamp(6px, 1.4vh, 14px);   /* tighter: one cluster, not a list */
     padding-inline: var(--gutter);
   }
   .focus__word {
@@ -1042,13 +1127,15 @@ html[data-hero-cursor] .cross { opacity: 0; }
     max-width: 100%;
     transform: none;
   }
-  .focus__w { font-size: calc(clamp(19px, 7vw, 38px) * var(--s, 1)); }
+  .focus__w { font-size: calc(clamp(22px, 8vw, 42px) * var(--s, 1)); }
   /* the stagger, as a share of the content width: the longest words get the
      smallest indent, so nothing reaches the gutter at 360px */
-  .focus__word:nth-of-type(1) { margin-left: 0; }
-  .focus__word:nth-of-type(2) { margin-left: 40%; }
-  .focus__word:nth-of-type(3) { margin-left: 10%; }
-  .focus__word:nth-of-type(4) { margin-left: 46%; }
+  /* the same S, compressed: offsets kept inside the middle of the column so
+     the cluster stays centred and the widest word clears the gutter */
+  .focus__word:nth-of-type(1) { margin-left: 12%; }
+  .focus__word:nth-of-type(2) { margin-left: 52%; }
+  .focus__word:nth-of-type(3) { margin-left: 32%; }
+  .focus__word:nth-of-type(4) { margin-left: 16%; }
   .focus__field[data-live] .focus__word:not([data-open]) .focus__w { opacity: 0.32; }
   .focus__hint { display: none; }
   .focus__panel { padding-inline: var(--gutter); }
@@ -1092,12 +1179,12 @@ html[data-hero-cursor] .cross { opacity: 0; }
     max-width: none;
     margin: 0;
     text-align: left;
-    font-size: var(--read-size);
-    line-height: var(--read-lh);
     opacity: 1;
     transform: none;
     transition: none;
   }
+  .work__summary .read { font-size: var(--read-size); line-height: var(--read-lh); }
+  .work__kind { margin-bottom: 8px; }
   .work__lens { display: none; }
 
   /* Everything is full width here, so the page runs straight under the
@@ -1187,4 +1274,39 @@ html[data-hero-cursor] .cross { opacity: 0; }
 
 @media (hover: none) and (prefers-reduced-motion: reduce) {
   .focus__panel { transition: none; transform: none; }
+}
+
+/* =========================================================================
+   ONE SCREEN, ONE MESSAGE — a page that is not there, or broke
+   ========================================================================= */
+.message { align-content: space-between; }
+.message__h { font-size: min(17vw, 24vh); }
+.message__h span { display: block; }
+.message__say { display: grid; gap: clamp(22px, 3vh, 34px); justify-items: start; }
+
+/* =========================================================================
+   DUTCH — the same composition with longer words
+
+   Only sizes and line breaks change here. A word that is wider in Dutch is
+   set a step smaller or broken where it breaks naturally, so no composition
+   has to give up its place for it.
+   ========================================================================= */
+html:lang(nl) .about__word { font-size: min(15.5vw, 21vh); }
+
+@media (max-width: 900px) {
+  /* one line again: there is a whole row for it */
+  html:lang(nl) .about__word { font-size: min(19vw, 14vh); }
+  .about__word .about__line { display: inline-block; }
+  .about__word .about__line + .about__line { margin-left: 0.2em; }
+}
+/* the narrowest phones: three links and two languages beside the name */
+@media (max-width: 430px) {
+  .nav__end, .nav__links { gap: 12px; }
+  .nav__links a, .nav .lang { letter-spacing: 0.1em; }
+}
+/* the narrowest phones: "Over mij" is a word longer than "About" */
+@media (max-width: 345px) {
+  .nav__links, .nav__end { gap: 10px; }
+  .nav__links a, .nav .lang { letter-spacing: 0.03em; white-space: nowrap; }
+  .nav__mark { white-space: nowrap; }
 }

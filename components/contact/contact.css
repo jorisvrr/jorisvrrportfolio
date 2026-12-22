@@ -21,6 +21,8 @@
   line-height: 0.84;
 }
 .reach__h .mask:nth-child(2) { padding-left: 11%; }
+/* "contact op" is twice as long as "touch" */
+html:lang(nl) .reach__h { font-size: min(16.5vw, 27vh); }
 /* The lead is set against the far side of the heading, so the composition is
    read across the screen rather than down a column. */
 .reach__lead {
@@ -206,6 +208,8 @@
 .reach__done { display: grid; gap: clamp(16px, 2.4vh, 26px); justify-items: start; align-content: start; }
 .reach__done-h { font-size: clamp(26px, 3.4vw, 54px); line-height: 1.02; }
 .reach__done-b { max-width: 46ch; }
+.reach__done-b a { color: var(--ink); border-bottom: 1px solid var(--rule); }
+.reach__done-b a:hover, .reach__done-b a:focus-visible { border-color: currentColor; }
 
 /* =========================================================================
    RESPONSIVE — the same editorial order, at a phone's scale
@@ -213,6 +217,7 @@
 @media (max-width: 900px) {
   .reach__h { font-size: min(24vw, 19vh); }
   .reach__h .mask:nth-child(2) { padding-left: 0; }
+  html:lang(nl) .reach__h { font-size: min(19.5vw, 19vh); }
   .reach__lead { justify-self: start; max-width: none; }
 
   .reach__field-hit {

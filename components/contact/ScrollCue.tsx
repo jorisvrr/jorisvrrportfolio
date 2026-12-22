@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { REACH } from "@/content/contact";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * SCROLL DOWN.
@@ -23,6 +23,7 @@ import { REACH } from "@/content/contact";
  */
 export function ScrollCue() {
   const [done, setDone] = useState(false);
+  const { cue } = useT().contact;
 
   useEffect(() => {
     const form = document.getElementById("write");
@@ -38,7 +39,7 @@ export function ScrollCue() {
 
   return (
     <div className="cue" data-done={done || undefined} aria-hidden="true">
-      <span className="cue__t m">{REACH.cue}</span>
+      <span className="cue__t m">{cue}</span>
       <span className="cue__rail">
         <span className="cue__tick" />
       </span>

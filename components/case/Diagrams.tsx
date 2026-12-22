@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Architecture, DatabaseModel } from "@/content/projects";
+import { useT } from "@/lib/i18n/client";
 
 
 /** One screen test, shared by both diagrams: wide enough to draw across.
@@ -215,6 +216,7 @@ function ArchitectureMap({ model }: { model: Architecture }) {
 const ARROW = { "1-1": "1 – 1", "1-n": "1 – n", "n-n": "n – n" } as const;
 
 export function DataDiagram({ model }: { model: DatabaseModel }) {
+  const { relations } = useT().work;
   return (
     <figure className="dmodel">
       {model.note ? <p className="dmodel__note">{model.note}</p> : null}
@@ -232,7 +234,7 @@ export function DataDiagram({ model }: { model: DatabaseModel }) {
         ))}
       </ul>
       {model.relations?.length ? (
-        <ul className="dmodel__relations" aria-label="Relations">
+        <ul className="dmodel__relations" aria-label={relations}>
           {model.relations.map((r, i) => (
             <li key={`${r.from}-${r.to}-${i}`} style={{ ["--i" as string]: i }}>
               <span className="dmodel__from">{r.from}</span>

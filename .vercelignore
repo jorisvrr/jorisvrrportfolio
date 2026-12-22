@@ -1,0 +1,12 @@
+# With this file present, a CLI deploy no longer reads .gitignore, so what must
+# never be uploaded is listed here as well.
+.env*
+.vercel
+.next
+node_modules
+_fonts-source
+*.pem
+*.tsbuildinfo
+
+# image sources: the build only needs public/work/ and content/media.json
+media

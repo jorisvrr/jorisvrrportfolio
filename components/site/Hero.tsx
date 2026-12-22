@@ -16,7 +16,7 @@ import { HeroPortrait } from "./HeroPortrait";
  */
 export function Hero() {
   return (
-    <section className="hero" id="top" data-track>
+    <section className="hero" id="top" lang="en" data-track>
       <HeroLines />
 
       {/* what the moving type says, for anything that cannot see it */}

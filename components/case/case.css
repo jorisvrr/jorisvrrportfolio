@@ -133,7 +133,6 @@
 .case-hero__media {
   position: relative;
   margin: 6px 0 0;
-  aspect-ratio: 1680 / 1074;
   overflow: hidden;
   background: #e3e3e5;
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.6), 0 24px 60px -34px rgb(0 0 0 / 0.5);
@@ -171,15 +170,18 @@
   transform: translateY(-50%);
   z-index: 2;
   pointer-events: auto;
+  /* the margin beside the column, and not a letter more: a long name wraps */
+  width: calc((100vw - var(--col)) / 2 - 46px);
 }
 .case-nav ol { display: grid; gap: 9px; }
 .case-nav a {
   display: grid;
-  grid-template-columns: 22px auto;
+  grid-template-columns: 18px auto;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
   font-size: 8px;
-  letter-spacing: 0.22em;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #a4a4a4;
   opacity: 0.55;
@@ -226,6 +228,8 @@
 
 /* a jump lays the whole document out once; the measured sizes are kept */
 .case[data-jump] .case-section { content-visibility: visible; }
+/* a section of screens is many times the estimate, and the scrollbar would jump */
+.case-section:has(.seq, .gallery) { content-visibility: visible; }
 
 /* ---- reading -------------------------------------------------------------
    Everything in a case study that is read at length is set in the site's
@@ -513,8 +517,6 @@
   right: 0;
   top: 50%;
   width: min(42%, 420px);
-  aspect-ratio: 1680 / 1074;
-  overflow: hidden;
   opacity: 0.5;
   transform: translate3d(calc(var(--px) * -26px), calc(-50% + var(--py) * -16px), 0)
     rotateY(calc(-14deg + var(--px) * 9deg))
@@ -523,8 +525,107 @@
   box-shadow: 0 30px 70px -44px rgb(0 0 0 / 0.75);
 }
 .next__link:hover .next__media { opacity: 0.86; }
-.next__media img { width: 100%; height: 100%; object-fit: cover; }
 .next:not([data-ready]) .next__media { opacity: 0.3; }
+
+/* ---- the language ------------------------------------------------------
+   There is no navigation on a project page, so it stands where the
+   navigation has it: the top right corner, in the margin of the column. */
+.case-lang {
+  position: fixed;
+  top: clamp(18px, 2.4vw, 32px);
+  right: var(--gutter);
+  z-index: 4;
+  color: var(--ink);
+}
+
+/* ---- a group of blocks inside one section ------------------------------- */
+.case-stack { display: grid; gap: clamp(48px, 8vh, 84px); }
+
+/* ---- images and what they show ------------------------------------------ */
+.shot { display: grid; gap: 12px; margin: 0; }
+.shot img { width: 100%; height: auto; }
+.shot figcaption {
+  font-family: var(--font-read);
+  font-size: 12px;
+  line-height: 1.7;
+  color: #6b6b6f;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+/* development only: the place of an image that is still to come */
+.shot__pending {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  aspect-ratio: 16 / 10;
+  border: 1px dashed rgb(0 0 0 / 0.22);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: #8e8e92;
+}
+[data-layout="phones"] .shot__pending { aspect-ratio: 390 / 844; }
+
+/* ---- a sequence: one moment in the product, and its screens -------------- */
+.seq { display: grid; gap: clamp(26px, 4vh, 40px); }
+.seq__text { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: 12px clamp(24px, 4vw, 56px); align-items: baseline; }
+.seq__text h3 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(18px, 1.7vw, 23px);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #262628;
+  text-wrap: balance;
+}
+.seq__text p { font-family: var(--font-read); font-size: 14.5px; line-height: 1.8; color: #4a4a4e; max-width: 66ch; text-wrap: pretty; }
+.seq__shots { display: grid; gap: clamp(28px, 5vh, 52px); }
+/* phones stand on one line, at a size that can be read */
+.seq__shots[data-layout="phones"] {
+  grid-template-columns: repeat(3, minmax(0, 272px));
+  justify-content: space-between;
+  gap: 28px clamp(20px, 4vw, 60px);
+}
+.seq__shots[data-layout="phones"][data-count="2"] { grid-template-columns: repeat(2, minmax(0, 272px)); justify-content: start; }
+.seq__shots[data-layout="phones"] img { border-radius: 18px; }
+
+/* ---- a website in the collection ---------------------------------------- */
+.site { display: grid; gap: clamp(44px, 7vh, 76px); }
+.site__about { display: grid; gap: clamp(32px, 6vw, 96px); align-items: center; }
+.site__about[data-phone] { grid-template-columns: minmax(0, 1fr) minmax(0, 272px); }
+.site__text { display: grid; gap: 34px; }
+.site__phone img { border-radius: 18px; }
+.site__facts { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 18px clamp(28px, 5vw, 72px); margin: 0; }
+.site__facts > div { display: grid; gap: 5px; align-content: start; }
+.site__facts dt { font-size: 8px; letter-spacing: 0.24em; text-transform: uppercase; color: #8a8a8e; }
+.site__facts dd { margin: 0; font-size: 12px; line-height: 1.6; color: #3f3f43; }
+
+/* ---- the gallery: one height, every image at its own width ---------------- */
+.gallery { --h: clamp(300px, 56vh, 500px); min-width: 0; display: grid; gap: 18px; }
+.gallery__strip {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(16px, 2vw, 28px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.gallery__strip::-webkit-scrollbar { display: none; }
+.gallery__strip:focus-visible { outline: 1px solid var(--burgundy); outline-offset: 6px; }
+.gallery__strip li { flex: none; scroll-snap-align: start; }
+/* the width follows from the height (--r is the image's ratio), and stops
+   before a wide view is wider than the screen it is swiped on */
+.gallery__strip .shot img { width: min(var(--most, 100%), calc(var(--h) * var(--r))); height: auto; max-width: none; }
+/* the caption is as wide as its image, never the other way round */
+.gallery__strip .shot figcaption { width: 0; min-width: 100%; }
+.gallery__bar { display: flex; align-items: center; gap: 6px; }
+.gallery__n { font-size: 10px; letter-spacing: 0.16em; color: #7c7c80; margin-right: 10px; min-width: 5ch; }
+.gallery__bar button { display: grid; place-items: center; width: 40px; height: 40px; color: #2b2b2d; transition: opacity 280ms var(--ease); }
+.gallery__bar button:hover { color: var(--burgundy); }
+.gallery__bar button[aria-disabled="true"] { opacity: 0.28; color: #2b2b2d; }
 
 /* ---- compact ------------------------------------------------------------ */
 @media (max-width: 900px), (max-aspect-ratio: 4/5) {
@@ -554,6 +655,46 @@
   .code__no { padding-right: 9px; }
   .next__media { position: relative; top: 0; right: auto; width: 100%; margin-top: 24px; transform: none; opacity: 0.8; }
   .next__title { transform: none; }
+
+  /* the page runs under the corner here, so it gets the same short fade the
+     navigation has on a narrow screen */
+  .case-lang { top: 0; right: 0; padding: 25px 20px 14px 34px; }
+  .case-lang::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--paper) 62%, rgb(242 241 237 / 0));
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 30px);
+    mask-image: linear-gradient(to right, transparent, #000 30px);
+  }
+  .case-hero__bar { padding-right: 86px; }
+
+  .seq__text { grid-template-columns: minmax(0, 1fr); }
+  .seq__text p { font-size: 13.5px; line-height: 1.75; }
+  /* phones in a row, a thumb moves along them */
+  .seq__shots[data-layout="phones"],
+  .seq__shots[data-layout="phones"][data-count="2"] {
+    display: flex;
+    justify-content: flex-start;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+  }
+  .seq__shots[data-layout="phones"]::-webkit-scrollbar { display: none; }
+  .seq__shots[data-layout="phones"] .shot { flex: none; width: min(62vw, 272px); scroll-snap-align: start; }
+  .site__facts { gap: 16px 24px; }
+}
+@media (max-width: 640px) {
+  .site__about[data-phone] { grid-template-columns: minmax(0, 1fr); }
+  .site__phone { width: min(68vw, 272px); }
+  .gallery { --h: clamp(240px, 38vh, 320px); --most: 80vw; }
+  .gallery__strip { margin-inline: -20px; padding-inline: 20px; scroll-padding-inline: 20px; }
 }
 
 /* ---- reduced motion ------------------------------------------------------ */

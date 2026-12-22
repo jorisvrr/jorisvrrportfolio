@@ -15,23 +15,25 @@ const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ/\\<>=+*·";
  *
  * The real text is always in the document — the animation only replaces what
  * is painted — so it is selectable, searchable and read aloud correctly even
- * while it is still settling.
+ * while it is still settling. In another language the line is simply the line:
+ * it has already arrived, so it does not do so again.
  */
 export function Decrypt({ text, className }: { text: string; className?: string }) {
-  const [shown, setShown] = useState(text);
+  /** what is painted while it is still settling; null = the line itself */
+  const [noise, setNoise] = useState<string | null>(null);
+  const ran = useRef(false);
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || ran.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let raf = 0;
-    let started = false;
     const io = new IntersectionObserver(
       (entries, obs) => {
-        if (!entries.some((e) => e.isIntersecting) || started) return;
-        started = true;
+        if (!entries.some((e) => e.isIntersecting) || ran.current) return;
+        ran.current = true;
         obs.disconnect();
 
         const chars = [...text];
@@ -40,10 +42,10 @@ export function Decrypt({ text, className }: { text: string; className?: string 
         const tick = (now: number) => {
           const settled = Math.floor((now - start) / per);
           if (settled >= chars.length) {
-            setShown(text);
+            setNoise(null);
             return;
           }
-          setShown(
+          setNoise(
             chars
               .map((c, i) =>
                 i < settled || c === " " ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0],
@@ -60,12 +62,13 @@ export function Decrypt({ text, className }: { text: string; className?: string 
     return () => {
       io.disconnect();
       if (raf) cancelAnimationFrame(raf);
+      setNoise(null);
     };
   }, [text]);
 
   return (
     <span ref={ref} className={className}>
-      <span aria-hidden="true">{shown}</span>
+      <span aria-hidden="true">{noise ?? text}</span>
       <span className="sr-only">{text}</span>
     </span>
   );

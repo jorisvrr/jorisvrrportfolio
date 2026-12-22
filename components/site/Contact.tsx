@@ -1,4 +1,7 @@
-import { CONTACT, LINKS } from "@/content/portfolio";
+"use client";
+
+import { CHANNELS } from "@/content/contact";
+import { useT } from "@/lib/i18n/client";
 import { Decrypt } from "./Decrypt";
 
 const Arrow = () => (
@@ -16,30 +19,31 @@ const Arrow = () => (
  * page actually wants an answer to.
  */
 export function Contact() {
+  const { contact, channels } = useT().home;
   return (
     <section className="screen contact" id="contact">
-      <p className="m contact__label" data-reveal>{CONTACT.label}</p>
+      <p className="m contact__label" data-reveal>(03)</p>
 
       <h2 className="d contact__q" data-reveal>
-        {CONTACT.heading.map((line, i) => (
-          <span key={line} className="mask">
+        {contact.heading.map((line, i) => (
+          <span key={i} className="mask">
             <Decrypt text={line} className={i === 1 ? "contact__q2" : undefined} />
           </span>
         ))}
       </h2>
 
       <div className="contact__answer">
-        <p className="read contact__body" data-reveal>{CONTACT.body}</p>
+        <p className="read contact__body" data-reveal>{contact.body}</p>
         <p data-reveal style={{ ["--delay" as string]: "90ms" }}>
-          <a className="action" href={CONTACT.cta.href} data-cursor="link">{CONTACT.cta.label}<Arrow /></a>
+          <a className="action" href="/contact" data-cursor="link">{contact.cta}<Arrow /></a>
         </p>
       </div>
 
       <ul className="contact__links" data-reveal>
-        {LINKS.map((l) => (
-          <li key={l.label}>
+        {CHANNELS.filter((l) => l.id !== "phone").map((l) => (
+          <li key={l.id}>
             <a href={l.href} data-cursor="link" {...(l.href.startsWith("http") ? { target: "_blank", rel: "noreferrer noopener" } : {})}>
-              <span className="m">{l.label}</span>
+              <span className="m">{channels[l.id]}</span>
               <span>{l.value}</span>
             </a>
           </li>

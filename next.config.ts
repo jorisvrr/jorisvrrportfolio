@@ -39,6 +39,9 @@ const legacy = [
   { source: "/film/:path*", destination: "/", permanent: true },
   { source: "/video/:path*", destination: "/", permanent: true },
   { source: "/portfolio/:path*", destination: "/#work", permanent: true },
+
+  // BEBO is part of the collection
+  { source: "/work/bebo", destination: "/work/web-collection#bebo", permanent: true },
 ];
 
 /**
@@ -47,6 +50,9 @@ const legacy = [
  * served from cache while revalidating in the background: repeat visits skip
  * the round-trips, and a replaced file still lands within a day. Vercel's
  * default here was max-age=0, must-revalidate — a request per file per visit.
+ *
+ * Files only: /work/<slug> is a page, and a page is in the language of whoever
+ * asks for it.
  */
 const MEDIA_CACHE = "public, max-age=86400, stale-while-revalidate=604800";
 
@@ -57,7 +63,7 @@ const nextConfig: NextConfig = {
     return legacy;
   },
   async headers() {
-    return ["/grain.png", "/og-image.jpg", "/portrait-:size.webp", "/work/:path*"].map((source) => ({
+    return ["/grain.png", "/og-image.jpg", "/portrait-:size.webp", "/work/:file(.+\\.(?:webp|jpg))"].map((source) => ({
       source,
       headers: [{ key: "Cache-Control", value: MEDIA_CACHE }],
     }));

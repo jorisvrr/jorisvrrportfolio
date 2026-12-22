@@ -39,3 +39,7 @@ yarn-error.log*
 
 # licensed font originals (OTF) — web-ready .woff2 live in app/fonts/
 _fonts-source/
+
+# private source material: originals and notes stay on this machine. Only the
+# reviewed files in public/work/ (and their sources, media/work/*.jpg) are shared
+media/work/*/

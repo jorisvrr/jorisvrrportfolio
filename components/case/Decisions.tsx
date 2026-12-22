@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Decision } from "@/content/projects";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * ENGINEERING DECISIONS — the reasoning, not the stack.
@@ -12,11 +13,12 @@ import type { Decision } from "@/content/projects";
  * the problem and the decision is optional, and an absent part leaves no gap.
  */
 export function Decisions({ items }: { items: Decision[] }) {
+  const { decisions } = useT().work;
   const [open, setOpen] = useState<string | null>(items[0]?.id ?? null);
 
   return (
     <div className="dec">
-      <ol className="dec__index" aria-label="Decisions">
+      <ol className="dec__index" aria-label={decisions.label}>
         {items.map((d, i) => (
           <li key={d.id}>
             <button
@@ -26,7 +28,6 @@ export function Decisions({ items }: { items: Decision[] }) {
               aria-expanded={d.id === open}
               aria-controls={`dec-${d.id}`}
               data-cursor="view"
-              
               onClick={() => { setOpen(d.id === open ? null : d.id); }}
             >
               <span className="dec__n">{String(i + 1).padStart(2, "0")}</span>
@@ -43,6 +44,7 @@ export function Decisions({ items }: { items: Decision[] }) {
               type="button"
               className="dec__head"
               aria-expanded={d.id === open}
+              aria-controls={`dec-${d.id}`}
               onClick={() => { setOpen(d.id === open ? null : d.id); }}
             >
               <span className="dec__n">{String(i + 1).padStart(2, "0")}</span>
@@ -50,20 +52,21 @@ export function Decisions({ items }: { items: Decision[] }) {
               <span className="dec__mark" aria-hidden="true" />
             </button>
             <div className="dec__body">
-              <div className="dec__inner">
-                <p className="dec__label">{"// Problem"}</p>
+              {/* closed is closed for a screen reader and the Tab key too */}
+              <div className="dec__inner" inert={d.id !== open}>
+                <p className="dec__label">{`// ${decisions.problem}`}</p>
                 <p className="dec__text">{d.problem}</p>
-                <p className="dec__label">{"// Decision"}</p>
+                <p className="dec__label">{`// ${decisions.decision}`}</p>
                 <p className="dec__text dec__text--lead">{d.decision}</p>
                 {d.implementation ? (
                   <>
-                    <p className="dec__label">{"// Implementation"}</p>
+                    <p className="dec__label">{`// ${decisions.implementation}`}</p>
                     <p className="dec__text">{d.implementation}</p>
                   </>
                 ) : null}
                 {d.result ? (
                   <>
-                    <p className="dec__label">{"// Result"}</p>
+                    <p className="dec__label">{`// ${decisions.result}`}</p>
                     <p className="dec__text dec__text--result">{d.result}</p>
                   </>
                 ) : null}

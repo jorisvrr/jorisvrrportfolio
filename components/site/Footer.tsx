@@ -7,7 +7,7 @@ import { FOOTER, IDENTITY } from "@/content/portfolio";
  */
 export function Footer() {
   return (
-    <footer className="footer">
+    <footer className="footer" lang="en">
       <h2 className="footer__lines">
         {FOOTER.lines.map((line, i) => (
           <span key={line} className="d mask" data-reveal style={{ ["--delay" as string]: `${i * 90}ms` }}>

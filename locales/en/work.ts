@@ -1,0 +1,62 @@
+/** The frame around every project page: labels, not content. */
+const work = {
+  back: "Work",
+  system: { case: "Case study", collection: "Collection" },
+  meta: { type: "Type", role: "Role", year: "Year", stack: "Technologies" },
+  live: "Live site",
+  source: "Source",
+  newTab: "opens in a new tab",
+  sectionsLabel: "Sections",
+  sections: {
+    context: "Context",
+    problem: "The problem",
+    requirements: "Requirements",
+    architecture: "Architecture",
+    data: "Data model",
+    decisions: "Engineering",
+    code: "Implementation",
+    product: "The product",
+    challenges: "Challenges",
+    result: "Result",
+  },
+  requirements: { functional: "Functional", constraints: "Constraints" },
+  decisions: {
+    label: "Decisions",
+    problem: "Problem",
+    decision: "Decision",
+    implementation: "How it works",
+    result: "Result",
+  },
+  log: {
+    label: "Development log",
+    stamp: "Dev log",
+    problem: "Problem",
+    approach: "Approach",
+    wrong: "What went wrong",
+    solution: "Solution",
+    learned: "Learned",
+  },
+  relations: "Relations",
+  placeholder: "Placeholder media",
+  more: "More work",
+  open: { case: "Read the case study", collection: "Browse the collection" },
+  collection: {
+    subtitle:
+      "A collection of websites I’ve designed and developed for different businesses, starting with BEBO Betonboren and Bagel Alley.",
+    role: "Design and development",
+    industry: "Industry",
+    contribution: "My contribution",
+    year: "Year",
+    technologies: "Built with",
+    visit: "Visit",
+    gallery: "More images of",
+    previous: "Previous image",
+    next: "Next image",
+    seo: {
+      title: "Web Collection: BEBO Betonboren and Bagel Alley",
+      description:
+        "Websites I designed and developed for different businesses: BEBO Betonboren, a concrete drilling company, and Bagel Alley, a café in Wassenaar.",
+    },
+  },
+};
+export default work;

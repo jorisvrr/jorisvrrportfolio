@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { FOCUS } from "@/content/portfolio";
+import { useEffect, useRef, useState } from "react";
+import type { Dictionary } from "@/locales";
+import { useT } from "@/lib/i18n/client";
 import { Proximity } from "./Proximity";
 
 /**
@@ -25,32 +26,53 @@ import { Proximity } from "./Proximity";
  * that place, and CSS decides which of the two is in use.
  */
 export function Focus() {
+  const { focus } = useT().home;
   const [open, setOpen] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  const live = FOCUS.items.find((i) => i.id === open);
+  const live = focus.items.find((i) => i.id === open);
 
-  // the mark that trails the pointer — two properties, one frame
+  // The mark that trails the pointer — two properties, one frame. It trails
+  // the pointer only WITHIN the live word: past its edges it is held at the
+  // nearest point of that word, so it always reads as the word's own mark
+  // rather than a second cursor loose in the composition.
   const frame = useRef(0);
-  const pos = useRef({ x: 0, y: 0 });
+  const pos = useRef<{ x: number; y: number } | null>(null);
+  const place = () => {
+    frame.current = 0;
+    const el = root.current;
+    if (!el) return;
+    const word = el.querySelector<HTMLElement>(".focus__word[data-open] .focus__w");
+    if (!word) return;
+    const f = el.getBoundingClientRect();
+    const w = word.getBoundingClientRect();
+    const box = { l: w.left - f.left, r: w.right - f.left, t: w.top - f.top, b: w.bottom - f.top };
+    // no pointer yet (a keyboard opened it): the start of the word
+    const p = pos.current ?? { x: box.l, y: (box.t + box.b) / 2 };
+    const x = Math.min(Math.max(p.x, box.l - 8), box.r + 8);
+    const y = Math.min(Math.max(p.y, box.t), box.b);
+    el.style.setProperty("--mx", `${x.toFixed(1)}px`);
+    el.style.setProperty("--my", `${y.toFixed(1)}px`);
+  };
   const track = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     const el = root.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
     pos.current = { x: e.clientX - r.left, y: e.clientY - r.top };
-    if (frame.current) return;
-    frame.current = requestAnimationFrame(() => {
-      frame.current = 0;
-      el.style.setProperty("--mx", `${pos.current.x}px`);
-      el.style.setProperty("--my", `${pos.current.y}px`);
-    });
+    if (!frame.current) frame.current = requestAnimationFrame(place);
   };
+  // a word that opens without the pointer moving — a key, or the pointer
+  // arriving from another word — takes the mark with it
+  useEffect(() => {
+    if (open && !frame.current) frame.current = requestAnimationFrame(place);
+  }, [open]);
+  useEffect(() => () => { if (frame.current) cancelAnimationFrame(frame.current); }, []);
 
   return (
     <section className="focus" id="focus">
       <div className="focus__label" data-reveal>
-        <span className="m">{FOCUS.label}</span>
-        <h2 className="m">{FOCUS.heading}</h2>
+        <span className="m">(02)</span>
+        <h2 className="m">{focus.heading}</h2>
       </div>
 
       <div
@@ -69,11 +91,12 @@ export function Focus() {
           </svg>
         </span>
 
-        {FOCUS.items.map((item, i) => (
+        {focus.items.map((item, i) => (
           <button
             key={item.id}
             type="button"
             className="focus__word"
+            data-area={item.id}
             data-open={open === item.id || undefined}
             data-reveal
             data-cursor="text"
@@ -86,9 +109,13 @@ export function Focus() {
             // it shut again — the first tap looked like it did nothing.
             // :focus-visible is the one thing that tells the two apart.
             onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setOpen(item.id); }}
-            onBlur={() => setOpen(null)}
+            // changing the language is not leaving the word
+            onBlur={(e) => { if (!e.relatedTarget?.closest(".lang")) setOpen(null); }}
             onClick={() => setOpen(open === item.id ? null : item.id)}
           >
+            {/* the one hint on the site, carried by the first word so it
+                stays on it wherever the composition places it */}
+            {i === 0 ? <span className="focus__hint m" aria-hidden="true">↓ {focus.hint}</span> : null}
             <Proximity text={item.title} className="focus__w d" />
             {/* attached to its own word, and shown only while it is the live
                 one — there is no permanent place for descriptions here */}
@@ -98,9 +125,6 @@ export function Focus() {
             </span>
           </button>
         ))}
-
-        {/* the one hint on the site */}
-        <span className="focus__hint m" aria-hidden="true">↓ {FOCUS.hint}</span>
       </div>
 
       {/* Where a word's meaning goes when there is no pointer to hold it
@@ -118,25 +142,22 @@ export function Focus() {
   );
 }
 
-type Item = (typeof FOCUS.items)[number];
+type Item = Dictionary["home"]["focus"]["items"][number];
 
 /**
- * What an area holds, in two rows that never blur together: what I actually
- * use, and — labelled as such — what I am only exploring. Spans throughout,
- * because the hover version lives inside a button.
+ * What an area holds, in rows that never blur together: what I use or come
+ * from, what I am learning, and what I am only exploring, each labelled as
+ * such. Spans throughout, because the hover version lives inside a button.
  */
 function Keys({ item }: { item: Item }) {
   return (
     <>
-      <span className="focus__keys">
-        {item.keywords.map((k) => <span key={k} className="m">{k}</span>)}
-      </span>
-      {item.exploring.length ? (
-        <span className="focus__keys focus__keys--exploring">
-          <span className="m focus__tag">{FOCUS.exploringLabel}</span>
-          {item.exploring.map((k) => <span key={k} className="m">{k}</span>)}
+      {item.rows.map((row, i) => (
+        <span key={i} className="focus__keys">
+          <span className="m focus__tag">{row.label}</span>
+          {row.tags.map((k) => <span key={k} className="m">{k}</span>)}
         </span>
-      ) : null}
+      ))}
     </>
   );
 }

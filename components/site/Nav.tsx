@@ -1,10 +1,15 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { IDENTITY, NAV } from "@/content/portfolio";
+import { IDENTITY } from "@/content/portfolio";
+import { useT } from "@/lib/i18n/client";
+import { LangSwitch } from "./LangSwitch";
+
+const SECTIONS = ["about", "work", "contact"] as const;
 
 /**
- * The whole interface: a stacked wordmark and three words. It blends against
+ * The whole interface: a stacked wordmark, three words and
+ * the language. It blends against
  * whatever is under it, so the same element reads on paper and on black.
  *
  * A link does not jump. It asks the page to travel there, through the same
@@ -18,6 +23,7 @@ import { IDENTITY, NAV } from "@/content/portfolio";
  */
 export function Nav() {
   const home = usePathname() === "/";
+  const { nav } = useT().common;
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!home) return;                        // a real navigation, not a scroll
@@ -36,16 +42,19 @@ export function Nav() {
         className="nav__mark"
         href={home ? "#top" : "/"}
         onClick={(e) => go(e, "#top")}
-        aria-label={home ? `${IDENTITY.name}, back to the top` : `${IDENTITY.name}, back to the index`}
+        aria-label={`${IDENTITY.name}, ${home ? nav.toTop : nav.toIndex}`}
       >
         <span>{IDENTITY.first}</span>
         <span>{IDENTITY.last}</span>
       </a>
-      <nav className="nav__links" aria-label="Sections">
-        {NAV.map((n) => (
-          <a key={n.href} href={home ? n.href : `/${n.href}`} onClick={(e) => go(e, n.href)}>{n.label}</a>
-        ))}
-      </nav>
+      <div className="nav__end">
+        <nav className="nav__links" aria-label={nav.label}>
+          {SECTIONS.map((id) => (
+            <a key={id} href={home ? `#${id}` : `/#${id}`} onClick={(e) => go(e, `#${id}`)}>{nav[id]}</a>
+          ))}
+        </nav>
+        <LangSwitch />
+      </div>
     </header>
   );
 }

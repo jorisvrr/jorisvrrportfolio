@@ -1,92 +1,49 @@
 import type { Metadata, Viewport } from "next";
-import { SITE } from "@/content/site";
+import { SITE, SOCIALS } from "@/content/site";
+import { SkipLink } from "@/components/site/SkipLink";
+import { LanguageProvider } from "@/lib/i18n/client";
+import { getDictionary } from "@/lib/i18n/server";
+import type { Lang } from "@/lib/i18n/config";
+import type { Dictionary } from "@/locales";
 import { display, mono, sans } from "./fonts";
 import "./globals.css";
 
 // Icons come from the file conventions in app/: favicon.ico, icon.png and
 // apple-icon.png, all cut from the supplied logo. The social preview is
-// public/og-image.jpg: the hero itself, at 1200 x 630.
-const TITLE = "Joris van Rijn · Technology, design & creative work";
-const DESCRIPTION =
-  "Joris van Rijn: HBO-ICT student working across technology, design and business. Web development, Java, digital design, photography and creative projects.";
-const SHORT =
-  "Technology, design and business: web development, Java, digital design, photography and creative projects.";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE.origin),
-
-  title: {
-    default: TITLE,
-    template: "%s · Joris van Rijn",
-  },
-
-  description: DESCRIPTION,
-
-  keywords: [
-    "Joris van Rijn",
-    "Joris van Rijn portfolio",
-    "technology and design",
-    "web development",
-    "digital design",
-    "photography",
-    "creative projects",
-    "Java",
-    "HBO-ICT",
-  ],
-
-  authors: [{ name: SITE.name, url: SITE.origin }],
-  creator: SITE.name,
-  publisher: SITE.name,
-
-  alternates: {
-    canonical: "/",
-  },
-
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "/",
-    siteName: SITE.name,
-    title: TITLE,
-    description: SHORT,
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Joris van Rijn: technology, design, photography and business, set in large type",
-      },
-    ],
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: SHORT,
-    images: ["/og-image.jpg"],
-  },
-
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+// public/og-image.jpg: the hero itself, at 1200 x 630. Titles, descriptions
+// and previews are each page's own (lib/metadata.ts).
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDictionary();
+  const m = t.common.meta;
+  return {
+    metadataBase: new URL(SITE.origin),
+    title: { default: m.title, template: `%s · ${SITE.name}` },
+    description: m.description,
+    keywords: m.keywords,
+    authors: [{ name: SITE.name, url: SITE.origin }],
+    creator: SITE.name,
+    publisher: SITE.name,
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
-  },
-};
+  };
+}
 
 /**
  * Structured data: the site and the person it belongs to, said once and
- * only with what the page itself says. A student, of HBO-ICT, at one school;
- * no job title, no specialisation, no employer. `knowsAbout` lists what the
- * work on the site demonstrates, not everything I am curious about.
+ * only with what the page itself says. A student, of HBO-ICT, at one school,
+ * who went to another before it; no job title and no employer.
  */
 const PERSON_ID = `${SITE.origin}/#person`;
-const STRUCTURED = {
+const structured = (lang: Lang, t: Dictionary) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -94,8 +51,8 @@ const STRUCTURED = {
       "@id": `${SITE.origin}/#website`,
       url: SITE.origin,
       name: SITE.name,
-      description: SHORT,
-      inLanguage: "en",
+      description: t.common.meta.description,
+      inLanguage: lang,
       author: { "@id": PERSON_ID },
       publisher: { "@id": PERSON_ID },
     },
@@ -106,18 +63,15 @@ const STRUCTURED = {
       url: SITE.origin,
       email: `mailto:${SITE.email}`,
       image: `${SITE.origin}/portrait-820.webp`,
-      description:
-        "HBO-ICT student at The Hague University of Applied Sciences, working across technology, design and business.",
-      affiliation: { "@type": "CollegeOrUniversity", name: SITE.education.school },
+      description: t.common.meta.person,
+      affiliation: { "@type": "CollegeOrUniversity", name: SITE.education.school[lang] },
+      alumniOf: { "@type": "EducationalOrganization", name: SITE.education.before },
       address: { "@type": "PostalAddress", addressLocality: SITE.locality, addressCountry: "NL" },
-      knowsAbout: ["Java", "Web development", "Digital design", "Visual design", "User interface design"],
-      sameAs: [
-        "https://www.linkedin.com/in/jorisvnrijn/",
-        "https://www.instagram.com/jorisvrr",
-      ],
+      knowsAbout: t.common.meta.knowsAbout,
+      sameAs: SOCIALS.filter((s) => s.id !== "youtube").map((s) => s.href),
     },
   ],
-};
+});
 
 export const viewport: Viewport = {
   themeColor: [
@@ -130,19 +84,20 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { lang, t } = await getDictionary();
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable}`}>
+    <html lang={lang} className={`${sans.variable} ${display.variable} ${mono.variable}`}>
       <body>
         {/* Nothing here that is not already on the page. */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(STRUCTURED),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structured(lang, t)) }}
         />
-        <a className="skip-link" href="#about">Skip to content</a>
-        {children}
+        <LanguageProvider initial={lang}>
+          <SkipLink />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

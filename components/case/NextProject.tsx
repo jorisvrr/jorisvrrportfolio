@@ -1,25 +1,28 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { hasCaseStudy, type Project } from "@/content/projects";
-import { stillSet } from "@/content/work";
+import { nextAfter, numberOf, routeOf } from "@/content/registry";
+import { useT } from "@/lib/i18n/client";
+import { Cover } from "@/components/site/Cover";
 
 /**
- * THE NEXT PROJECT — the end of a case study is a way into another one.
+ * MORE WORK — the end of a project is a way into another one.
  *
  * Not a footer button: it takes the screen, the next project's surface stands
- * in the same 3D space the environment uses, and approaching it brings it
- * closer. If there is no case study behind it yet, it says so and returns to
- * the Work environment instead of claiming a page that does not exist.
+ * in the same 3D space the environment used, and approaching it brings it
+ * closer. Which project that is comes from content/registry.ts, so it is
+ * always one that is published, and never the page it stands on.
  */
-export function NextProject({ project: p, onOpen }: { project: Project; onOpen?: (slug: string) => void }) {
+export function NextProject({ after }: { after: string }) {
   const ref = useRef<HTMLElement>(null);
-  const ready = hasCaseStudy(p);
-  const src = stillSet(p.heroMedia ?? p.showcaseMedia, "(max-width: 900px) 100vw, min(42vw, 420px)");
+  const t = useT();
+  const p = nextAfter(after);
+  if (!p) return null;
 
-  // The surface leans towards the pointer — the same camera the environment
-  // uses, written to two variables so nothing re-renders.
+  // The surface leans towards the pointer — written to two variables so
+  // nothing re-renders.
   const track = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     const el = ref.current;
@@ -35,41 +38,23 @@ export function NextProject({ project: p, onOpen }: { project: Project; onOpen?:
     el.style.setProperty("--py", "0");
   };
 
-  const body = (
-    <>
-      <p className="next__system">{ready ? "Next case study" : "Next project"}</p>
-      <div className="next__identity">
-        <span className="next__n">{p.number}</span>
-        <span className="next__title">{p.title}</span>
-      </div>
-      <p className="next__type">{p.role?.length ? p.role.join(" / ") : p.type}</p>
-      <p className="next__go">
-        {ready ? "Open" : "In preparation, back to the index"}
-        <ArrowRight size={13} strokeWidth={1.6} aria-hidden="true" />
-      </p>
-      {src ? (
-        <span className="next__media" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src.src} srcSet={src.srcSet} sizes={src.sizes} alt="" decoding="async" draggable={false} />
-        </span>
-      ) : null}
-    </>
-  );
-
-  const shared = {
-    className: "next__link",
-    "data-cursor": "view" as const,
-    onPointerMove: track,
-    onPointerLeave: reset,
-  };
-
   return (
-    <section ref={ref} className="next" data-ready={ready || undefined}>
-      {ready && onOpen ? (
-        <button type="button" {...shared} onClick={() => { onOpen(p.slug); }}>{body}</button>
-      ) : (
-        <a {...shared} href={ready ? `/work/${p.slug}` : "/"} >{body}</a>
-      )}
+    <section ref={ref} className="next" data-ready>
+      <Link className="next__link" href={routeOf(p)} data-cursor="view" onPointerMove={track} onPointerLeave={reset}>
+        <span className="next__system">{t.work.more}</span>
+        <span className="next__identity">
+          <span className="next__n">{numberOf(p.slug)}</span>
+          <span className="next__title">{p.title}</span>
+        </span>
+        <span className="next__type">{t.home.work.items[p.slug]?.category}</span>
+        <span className="next__go">
+          {t.work.open[p.kind]}
+          <ArrowRight size={13} strokeWidth={1.6} aria-hidden="true" />
+        </span>
+        <span className="next__media" aria-hidden="true">
+          <Cover cover={p.cover} alt="" sizes="(max-width: 900px) 100vw, min(42vw, 420px)" />
+        </span>
+      </Link>
     </section>
   );
 }

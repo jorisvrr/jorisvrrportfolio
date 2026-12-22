@@ -1,0 +1,278 @@
+{
+  "bagel-full-desktop": {
+    "width": 1680,
+    "height": 8517,
+    "widths": [
+      960,
+      1680
+    ]
+  },
+  "bagel-home-desktop": {
+    "width": 2880,
+    "height": 1800,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "bagel-home-mobile": {
+    "width": 1170,
+    "height": 2532,
+    "widths": [
+      960,
+      1170
+    ]
+  },
+  "bagel-hours-desktop": {
+    "width": 2880,
+    "height": 1856,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "bagel-menu-mobile": {
+    "width": 1170,
+    "height": 2532,
+    "widths": [
+      960,
+      1170
+    ]
+  },
+  "bagel-month-desktop": {
+    "width": 2880,
+    "height": 1098,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "bagel-month-mobile": {
+    "width": 1170,
+    "height": 2532,
+    "widths": [
+      960,
+      1170
+    ]
+  },
+  "bebo-full-desktop": {
+    "width": 1680,
+    "height": 8217,
+    "widths": [
+      960,
+      1680
+    ]
+  },
+  "bebo-home-desktop": {
+    "width": 2880,
+    "height": 1800,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "bebo-home-mobile": {
+    "width": 1170,
+    "height": 2532,
+    "widths": [
+      960,
+      1170
+    ]
+  },
+  "bebo-home": {
+    "width": 2520,
+    "height": 1611,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "bebo-quote-desktop": {
+    "width": 2880,
+    "height": 1982,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "bebo-quote-mobile": {
+    "width": 1170,
+    "height": 2532,
+    "widths": [
+      960,
+      1170
+    ]
+  },
+  "bebo-services-desktop": {
+    "width": 2880,
+    "height": 1966,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "bebo-site": {
+    "width": 4110,
+    "height": 2344,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "circles-applications-desktop": {
+    "width": 2400,
+    "height": 917,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "circles-card-mobile": {
+    "width": 786,
+    "height": 1704,
+    "widths": [
+      786
+    ]
+  },
+  "circles-city-mobile": {
+    "width": 786,
+    "height": 1704,
+    "widths": [
+      786
+    ]
+  },
+  "circles-gathering-mobile": {
+    "width": 786,
+    "height": 1704,
+    "widths": [
+      786
+    ]
+  },
+  "circles-gatherings-mobile": {
+    "width": 786,
+    "height": 1704,
+    "widths": [
+      786
+    ]
+  },
+  "circles-interests-mobile": {
+    "width": 786,
+    "height": 1704,
+    "widths": [
+      786
+    ]
+  },
+  "circles-messages-desktop": {
+    "width": 2880,
+    "height": 1800,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "circles-profile-mobile": {
+    "width": 786,
+    "height": 1704,
+    "widths": [
+      786
+    ]
+  },
+  "circles-public-desktop": {
+    "width": 2880,
+    "height": 1800,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "circles-replies-mobile": {
+    "width": 786,
+    "height": 1704,
+    "widths": [
+      786
+    ]
+  },
+  "circles-review-desktop": {
+    "width": 2400,
+    "height": 1505,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "circles-terms-mobile": {
+    "width": 786,
+    "height": 1704,
+    "widths": [
+      786
+    ]
+  },
+  "circles-timeline-mobile": {
+    "width": 786,
+    "height": 1704,
+    "widths": [
+      786
+    ]
+  },
+  "circles-today-desktop": {
+    "width": 2880,
+    "height": 1800,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "circles-today-mobile": {
+    "width": 786,
+    "height": 1704,
+    "widths": [
+      786
+    ]
+  },
+  "modus-home": {
+    "width": 4112,
+    "height": 2344,
+    "widths": [
+      960,
+      1680,
+      2400
+    ]
+  },
+  "placeholder-02": {
+    "width": 1680,
+    "height": 1074,
+    "widths": [
+      960,
+      1680
+    ]
+  },
+  "placeholder-03": {
+    "width": 1680,
+    "height": 1074,
+    "widths": [
+      960,
+      1680
+    ]
+  },
+  "placeholder-04": {
+    "width": 1680,
+    "height": 1074,
+    "widths": [
+      960,
+      1680
+    ]
+  }
+}

@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { FEATURED, WORK_INTRO } from "@/content/portfolio";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { FEATURED, numberOf, routeOf } from "@/content/registry";
+import { useT } from "@/lib/i18n/client";
+import { Cover } from "./Cover";
 import { WorkLive } from "./WorkLive";
+
+/** the preview takes less than half the screen, and all of a phone */
+const SIZES = "(max-width: 900px) 100vw, 46vw";
 
 /**
  * SELECTED WORK.
@@ -25,6 +30,7 @@ export function Work() {
   const [at, setAt] = useState(0);
   const [on, setOn] = useState<number | null>(null);
   const root = useRef<HTMLElement>(null);
+  const { work } = useT().home;
 
   // which project the marker is counting
   useEffect(() => {
@@ -100,80 +106,71 @@ export function Work() {
 
   return (
     <section className="work" id="work" ref={root} aria-labelledby="work-title">
-      <h2 className="sr-only" id="work-title">{WORK_INTRO.marker}</h2>
+      <h2 className="sr-only" id="work-title">{work.marker}</h2>
       <div className="work__marker" aria-hidden="true">
-        <span className="m">{WORK_INTRO.marker}</span>
+        <span className="m">{work.marker}</span>
         <span className="m work__count">
-          <span data-at={at === 0 || undefined}>01</span>
-          <span className="work__slash">/</span>
-          <span data-at={at === 1 || undefined}>02</span>
+          {FEATURED.map((p, i) => (
+            <Fragment key={p.slug}>
+              {i > 0 ? <span className="work__slash">/</span> : null}
+              <span data-at={at === i || undefined}>{numberOf(p.slug)}</span>
+            </Fragment>
+          ))}
         </span>
       </div>
 
-      {FEATURED.map((p, i) => (
-        <article
-          key={p.slug}
-          className="work__project"
-          data-project={i}
-          data-side={i % 2 === 0 ? "left" : "right"}
-          data-on={on === i || undefined}
-        >
-          <div className="work__zone">
-            {/* the name, above the image, and only once the image is held */}
-            <h3 className="work__label">
-              <span className="d">{p.title.join(" ")}</span>
-            </h3>
+      {FEATURED.map((p, i) => {
+        const text = work.items[p.slug];
+        return (
+          <article
+            key={p.slug}
+            className="work__project"
+            data-project={i}
+            data-side={i % 2 === 0 ? "left" : "right"}
+            data-on={on === i || undefined}
+          >
+            <div className="work__zone">
+              {/* the name, above the image, and only once the image is held */}
+              <h3 className="work__label">
+                <span className="d">{p.title}</span>
+              </h3>
 
-            <a
-              className="work__view"
-              href={p.action.href}
-              {...(p.action.external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
-              aria-label={`${p.title.join(" ")}, ${p.kind}. ${p.action.label}`}
-              onPointerEnter={(e) => enter(e, i)}
-              onPointerMove={(e) => track(e, i)}
-              onPointerLeave={() => setOn(null)}
-              onFocus={() => setOn(i)}
-              onBlur={() => setOn(null)}
-              data-track
-            >
-              <figure className="work__figure">
-                <img
-                  src={`${p.media.src}-1680.webp`}
-                  srcSet={`${p.media.src}-960.webp 960w, ${p.media.src}-1680.webp 1680w`}
-                  sizes="(max-width: 900px) 100vw, 42vw"
-                  alt={p.media.alt}
-                  width={p.media.w}
-                  height={p.media.h}
-                  loading="lazy"
-                  decoding="async"
-                />
-                {/* the real site, over the still, where it is worth running */}
-                {"live" in p.media && p.media.live ? (
-                  <WorkLive src={p.media.live} title={`${p.title.join(" ")}, live site`} />
-                ) : null}
+              <a
+                className="work__view"
+                href={routeOf(p)}
+                aria-label={`${p.title}, ${text.category}. ${text.action}`}
+                onPointerEnter={(e) => enter(e, i)}
+                onPointerMove={(e) => track(e, i)}
+                onPointerLeave={() => setOn(null)}
+                onFocus={() => setOn(i)}
+                onBlur={() => setOn(null)}
+                data-track
+              >
+                <figure className="work__figure">
+                  <Cover cover={p.cover} alt={text.alt} sizes={SIZES} />
+                  {/* the real site, over the still, where it is worth running */}
+                  {p.live ? <WorkLive src={p.live} title={p.title} /> : null}
 
-                {/* the lens: the same photograph, inverted, clipped to a box */}
-                <span className="work__lens" aria-hidden="true">
-                  <img
-                    src={`${p.media.src}-1680.webp`}
-                    srcSet={`${p.media.src}-960.webp 960w, ${p.media.src}-1680.webp 1680w`}
-                    sizes="(max-width: 900px) 100vw, 42vw"
-                    alt=""
-                    width={p.media.w}
-                    height={p.media.h}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span className="work__lens-label">Read more</span>
-                </span>
-              </figure>
-            </a>
-          </div>
+                  {/* the lens: the same preview, inverted, clipped to a box */}
+                  <span className="work__lens" aria-hidden="true">
+                    <span className="work__lens-in">
+                      <Cover cover={p.cover} alt="" sizes={SIZES} />
+                    </span>
+                    <span className="work__lens-label">{work.lens}</span>
+                  </span>
+                </figure>
+              </a>
+            </div>
 
-          {/* the one line about it, across the side the image is not */}
-          <p className="read work__summary">{p.summary}</p>
-        </article>
-      ))}
+            {/* what it is and the one line about it, across the side the
+                image is not */}
+            <div className="work__summary">
+              <p className="m work__kind">{text.category}</p>
+              <p className="read">{text.summary}</p>
+            </div>
+          </article>
+        );
+      })}
     </section>
   );
 }

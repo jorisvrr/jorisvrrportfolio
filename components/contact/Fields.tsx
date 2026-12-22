@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { REACH } from "@/content/contact";
-
-const { items } = REACH.fields;
+import { useT } from "@/lib/i18n/client";
 
 /**
  * WHAT I CAN HELP WITH — the site's own vocabulary, at the size it uses it.
@@ -16,6 +14,7 @@ const { items } = REACH.fields;
  */
 export function Fields() {
   const [on, setOn] = useState<string | null>(null);
+  const { items } = useT().contact.fields;
 
   return (
     <ul className="reach__fields" data-live={on || undefined}>

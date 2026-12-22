@@ -4,7 +4,9 @@ import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { Project } from "@/content/projects";
-import { stillSet } from "@/content/work";
+import { entryOf, numberOf } from "@/content/registry";
+import { COLUMN, imageProps } from "@/content/work";
+import { useT } from "@/lib/i18n/client";
 import { useReducedMotion } from "@/lib/motion";
 
 /**
@@ -26,10 +28,11 @@ export function CaseHero({
 }) {
   const reduced = useReducedMotion();
   const fig = useRef<HTMLElement>(null);
-  const media = p.heroMedia ?? p.showcaseMedia;
-  // The column this figure fills, so the browser can pick the file.
-  const src = stillSet(media, "(max-width: 900px) 100vw, min(1100px, 100vw - 120px)");
-  
+  const t = useT().work;
+  const media = p.heroMedia;
+  const src = imageProps(media?.src, COLUMN);
+  const number = numberOf(p.slug);
+
   /**
    * Carried arrival: the Work surface has just grown to fill the screen, and
    * this figure is standing in the same pixels. Measure where the figure
@@ -61,10 +64,11 @@ export function CaseHero({
             goes back to the work on the home page. */}
         <Link className="case-back" href="/#work" onClick={onBack}>
           <ArrowLeft size={12} strokeWidth={1.6} aria-hidden="true" />
-          Work
+          {t.back}
         </Link>
         <p className="case-hero__system">
-          {"Case study"} <span aria-hidden="true">·</span> {p.number}
+          {t.system[entryOf(p.slug)?.kind ?? "case"]}
+          {number ? <> <span aria-hidden="true">·</span> {number}</> : null}
         </p>
       </div>
 
@@ -72,12 +76,12 @@ export function CaseHero({
         <h1 className="case-hero__title">{p.title}</h1>
         {p.subtitle ? <p className="case-hero__sub">{p.subtitle}</p> : null}
         <dl className="case-hero__meta">
-          <div><dt>Type</dt><dd>{p.type}</dd></div>
-          {p.role?.length ? <div><dt>Role</dt><dd>{p.role.join(" / ")}</dd></div> : null}
-          {p.year ? <div><dt>Year</dt><dd>{p.year}</dd></div> : null}
+          <div><dt>{t.meta.type}</dt><dd>{p.type}</dd></div>
+          {p.role?.length ? <div><dt>{t.meta.role}</dt><dd>{p.role.join(" / ")}</dd></div> : null}
+          {p.year ? <div><dt>{t.meta.year}</dt><dd>{p.year}</dd></div> : null}
         </dl>
         {p.technologies?.length ? (
-          <ul className="case-hero__stack" aria-label="Stack">
+          <ul className="case-hero__stack" aria-label={t.meta.stack}>
             {p.technologies.map((t) => <li key={t}>{t}</li>)}
           </ul>
         ) : null}
@@ -85,12 +89,12 @@ export function CaseHero({
           <p className="case-hero__links">
             {p.liveUrl ? (
               <a href={p.liveUrl} target="_blank" rel="noreferrer noopener" data-cursor="view">
-                Live<ArrowUpRight size={11} strokeWidth={1.6} aria-hidden="true" />
+                {p.live ?? t.live}<ArrowUpRight size={11} strokeWidth={1.6} aria-hidden="true" />
               </a>
             ) : null}
             {p.githubUrl ? (
               <a href={p.githubUrl} target="_blank" rel="noreferrer noopener" data-cursor="view">
-                Source<ArrowUpRight size={11} strokeWidth={1.6} aria-hidden="true" />
+                {t.source}<ArrowUpRight size={11} strokeWidth={1.6} aria-hidden="true" />
               </a>
             ) : null}
           </p>
@@ -100,19 +104,15 @@ export function CaseHero({
       {/* The surface. Nothing invented in its place: a project without media
           simply has none here either. */}
       {src ? (
-        <figure ref={fig} className="case-hero__media">
+        <figure ref={fig} className="case-hero__media" style={{ aspectRatio: `${src.width} / ${src.height}` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={src.src}
-            srcSet={src.srcSet}
-            sizes={src.sizes}
+            {...src}
             alt={media?.alt ?? ""}
-            width={media?.width}
-            height={media?.height}
             decoding="async"
             draggable={false}
           />
-          {media?.isPlaceholder ? <figcaption>{"// Placeholder media"}</figcaption> : null}
+          {media?.isPlaceholder ? <figcaption>{`// ${t.placeholder}`}</figcaption> : null}
         </figure>
       ) : null}
     </header>

@@ -2,8 +2,8 @@
  * SITE IDENTITY
  *
  * The facts every page and every piece of metadata shares: who, where, and
- * how to reach me. What the site SAYS lives in content/portfolio.ts and
- * content/contact.ts; this file is only what is true regardless of wording.
+ * how to reach me. What the site SAYS lives in locales/;
+ * this file is only what is true regardless of wording.
  */
 
 export const SITE = {
@@ -12,11 +12,15 @@ export const SITE = {
   /** The host that actually serves: the apex 308s to this one, so this is
    *  what canonical URLs, the sitemap and outbound links point at. */
   origin: "https://www.jorisvrr.com",
-  location: "The Netherlands",
   locality: "Leiderdorp",
   email: "jorisvrr@gmail.com",
-  /** No specialisation is named anywhere: HBO-ICT, at this school, is all. */
-  education: { programme: "HBO-ICT", school: "The Hague University of Applied Sciences" },
+  /** No specialisation is named anywhere: HBO-ICT, at this school, is all.
+   *  Before it: Media Design & Animation, 2021 to 2024. */
+  education: {
+    programme: "HBO-ICT",
+    school: { en: "The Hague University of Applied Sciences", nl: "De Haagse Hogeschool" },
+    before: "Grafisch Lyceum Rotterdam",
+  },
 } as const;
 
 /** The direct line, shown on /contact. */
